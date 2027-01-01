@@ -8,6 +8,8 @@ A learning project built to demonstrate how railway status information can be qu
 
 > **Demo only:** there is no live railway feed. All sample times and statuses are fictional; do not use them to plan actual travel.
 
+> **Availability:** this is a desktop application, not a hosted website. Follow the local setup to run it on your computer.
+
 ## ✨ Features
 
 | Feature | Description |

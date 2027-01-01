@@ -1,0 +1,3 @@
+Train_Number,Train_Name,Current_Station,Next_Station,Distance_Between_Stations_km,Time_To_Reach_Next_min,Delay_Minutes,Expected_Arrival_CSMT,Status,Last_Updated
+DEMO001,Simulated Local A,Dadar,Parel,2.0,4,3,08:35,Simulated delayed,2027-01-01 08:20
+DEMO002,Simulated Local B,Byculla,Sandhurst Road,1.6,3,0,09:10,Simulated on time,2027-01-01 09:00

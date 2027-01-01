@@ -1,14 +1,38 @@
+from pathlib import Path
+
 import pandas as pd
 import tkinter as tk
 from tkinter import ttk, messagebox
 
 
+REQUIRED_COLUMNS = {
+    "Train_Number", "Train_Name", "Current_Station", "Next_Station",
+    "Distance_Between_Stations_km", "Time_To_Reach_Next_min", "Delay_Minutes",
+    "Expected_Arrival_CSMT", "Status", "Last_Updated",
+}
+MAX_CSV_BYTES = 5 * 1024 * 1024
+
+
 class TrainDataset:
     def __init__(self, csv_file):
-        self.df = pd.read_csv(r"C:/Users/LAKSHITA/Downloads/local_train_live_status_extended.csv")
+        path = Path(csv_file)
+        if path.stat().st_size > MAX_CSV_BYTES:
+            raise ValueError("Dataset exceeds the 5 MiB demo size limit.")
+        self.df = pd.read_csv(path, dtype={"Train_Number": "string"})
+        missing = REQUIRED_COLUMNS.difference(self.df.columns)
+        if missing:
+            raise ValueError("Dataset is missing required columns: " + ", ".join(sorted(missing)))
+        self.df["Train_Number"] = self.df["Train_Number"].str.strip()
+        if self.df["Train_Number"].isna().any() or self.df["Train_Number"].eq("").any():
+            raise ValueError("Dataset contains a missing train number.")
+        if self.df["Train_Number"].duplicated().any():
+            raise ValueError("Dataset contains duplicate train numbers.")
 
     def get_train_data(self, train_number):
-        train_df = self.df[self.df["Train_Number"].astype(str) == str(train_number)]
+        train_number = str(train_number).strip()
+        if not train_number or len(train_number) > 64:
+            raise ValueError("Enter a train number of 1–64 characters.")
+        train_df = self.df[self.df["Train_Number"] == train_number]
         if train_df.empty:
             raise ValueError(f"Train number {train_number} not found in dataset!")
         return train_df
@@ -56,7 +80,7 @@ class TrainTrackerUI:
         
         title = tk.Label(
             root,
-            text="Live Train Tracker",
+            text="Demo Local Train Tracker",
             font=("Segoe UI Semibold", 24, "bold"),
             fg="#64ffda",
             bg="#0a192f"
@@ -127,9 +151,14 @@ class TrainTrackerUI:
 
 
 if __name__ == "__main__":
-    csv_path = "train_data.csv" 
-    dataset = TrainDataset(csv_path)
-
+    csv_path = Path(__file__).with_name("train_data.csv")
     root = tk.Tk()
-    app = TrainTrackerUI(root, dataset)
-    root.mainloop()
+    try:
+        dataset = TrainDataset(csv_path)
+    except (OSError, UnicodeError, pd.errors.ParserError, ValueError):
+        root.withdraw()
+        messagebox.showerror("Dataset Error", "Unable to load train_data.csv. Check the file and README for the expected dataset format.")
+        root.destroy()
+    else:
+        app = TrainTrackerUI(root, dataset)
+        root.mainloop()
